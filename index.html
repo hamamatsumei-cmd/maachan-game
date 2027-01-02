@@ -1522,6 +1522,241 @@ setMode("voice");
 
 showScreen("home");
 
+// ========================================
+// 音声回答の自動化・不正解時の終了処理
+// ========================================
+
+let autoListenTimer = null;
+
+function cancelAutoListen() {
+  clearTimeout(autoListenTimer);
+  autoListenTimer = null;
+}
+
+// 読み上げ終了後、自動でマイクを起動
+function scheduleAutoListen() {
+  cancelAutoListen();
+
+  if (!running || !ready || mode !== "voice") return;
+
+  autoListenTimer = setTimeout(() => {
+    if (running && ready && mode === "voice") {
+      listen();
+    }
+  }, 150);
+}
+
+// マイクの自動起動
+const originalReadQuestion = readQuestion;
+
+readQuestion = function () {
+  cancelAutoListen();
+  originalReadQuestion();
+};
+
+const originalSpeak = speak;
+
+speak = function (text, fallback, done) {
+  originalSpeak(text, fallback, () => {
+    if (done) done();
+    scheduleAutoListen();
+  });
+};
+
+// 音声回答
+listen = function () {
+  if (!running || !ready || mode !== "voice") return;
+
+  if (!Recognition) {
+    setMode("number");
+    return;
+  }
+
+  cancelAutoListen();
+  stopRecognition();
+
+  try {
+    const rec = new Recognition();
+    recognition = rec;
+
+    rec.lang = "ja-JP";
+    rec.continuous = false;
+    rec.interimResults = false;
+
+    $("mic").hidden = true;
+    $("voiceStatus").textContent =
+      "🎤 答えを聞いています…";
+
+    rec.onresult = event => {
+      if (recognition !== rec || !running || !ready) return;
+
+      const transcript =
+        event.results[0][0].transcript;
+
+      const number = parseSpokenNumber(transcript);
+
+      if (number === null) {
+        $("voiceStatus").textContent =
+          "もう一度答えてね";
+        return;
+      }
+
+      checkAnswer(String(number));
+    };
+
+    rec.onerror = event => {
+      if (recognition !== rec) return;
+
+      if (event.error === "aborted") return;
+
+      if (event.error === "no-speech") {
+        return;
+      }
+
+      recognition = null;
+      rec.onend = null;
+
+      $("mic").hidden = false;
+      $("mic").textContent = "🎤 マイクを再開";
+
+      $("voiceStatus").textContent =
+        "マイクを再開するか、数字入力に切り替えてね";
+    };
+
+    rec.onend = () => {
+      if (recognition !== rec) return;
+
+      recognition = null;
+
+      if (running && ready && mode === "voice") {
+        scheduleAutoListen();
+      }
+    };
+
+    rec.start();
+
+  } catch (e) {
+    stopRecognition();
+
+    $("mic").hidden = false;
+    $("mic").textContent = "🎤 マイクを再開";
+
+    $("voiceStatus").textContent =
+      "マイクを押すか、数字入力に切り替えてね";
+  }
+};
+
+// 正解・不正解の判定
+checkAnswer = function (value) {
+  if (!running || !ready || value === "") return;
+
+  if (performance.now() >= deadline) {
+    endGame();
+    return;
+  }
+
+  ready = false;
+
+  cancelAutoListen();
+  stopRecognition();
+  updateControls();
+
+  const answer = Number(value);
+
+  // 不正解なら即終了
+  if (answer !== correctAnswer) {
+    const expected = correctAnswer;
+    const entered = answer;
+
+    endGame();
+
+    $("resultDetail").textContent =
+      `あなたの答え：${entered} ／ 正しい答え：${expected}`;
+
+    return;
+  }
+
+  // 正解
+  score++;
+  $("score").textContent = score;
+
+  $("message").textContent = "🌷 正解！";
+  $("voiceStatus").textContent = "";
+  $("answer").value = "";
+
+  const activeSession = session;
+
+  // 自動で次の問題へ
+  setTimeout(() => {
+    if (!running || activeSession !== session) return;
+
+    previous = current;
+    current = randomNumber();
+
+    correctAnswer = previous + current;
+    firstQuestion = false;
+
+    readQuestion();
+
+  }, 350);
+};
+
+// 結果画面に正しい答えを表示
+const resultDetail = document.createElement("p");
+
+resultDetail.id = "resultDetail";
+resultDetail.style.color = "#86576a";
+resultDetail.style.fontSize = "16px";
+resultDetail.style.lineHeight = "1.8";
+
+$("retry").before(resultDetail);
+
+// ゲーム開始時の初期化
+const originalStartGame = startGame;
+
+startGame = function () {
+  cancelAutoListen();
+
+  $("resultDetail").textContent = "";
+  $("mic").hidden = true;
+
+  originalStartGame();
+};
+
+// ゲーム終了時の処理
+const originalEndGame = endGame;
+
+endGame = function () {
+  cancelAutoListen();
+  originalEndGame();
+};
+
+// 回答方法の途中切り替え
+const originalSetMode = setMode;
+
+setMode = function (newMode) {
+  cancelAutoListen();
+
+  originalSetMode(newMode);
+
+  $("mic").hidden = true;
+
+  if (running && ready && mode === "voice") {
+    scheduleAutoListen();
+  }
+};
+
+// ボタンのイベントを更新
+$("start").onclick = startGame;
+$("retry").onclick = startGame;
+$("stop").onclick = endGame;
+$("repeat").onclick = readQuestion;
+$("mic").onclick = listen;
+
+$("submit").onclick = () => {
+  checkAnswer($("answer").value);
+};
+
 </script>
 
 </body>
