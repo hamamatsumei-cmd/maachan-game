@@ -1,1764 +1,968 @@
-
-
 <!DOCTYPE html>
-
 <html lang="ja">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>まーちゃんの数字ゲーム</title>
-
 <style>
-
 :root {
-
   --pink: #d88fa5;
-
   --dark: #86576a;
-
   --cream: #fffaf7;
-
   --green: #829b85;
-
 }
-
 * { box-sizing: border-box; }
-
 body {
-
   margin: 0;
-
   min-height: 100dvh;
-
-  font-family: "Hiragino Maru Gothic ProN",
-
-               "Hiragino Sans", sans-serif;
-
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
   color: var(--dark);
-
   background-color: #f8e9ed;
-
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg transform='translate(40 40)' fill='%23dda1b5'%3E%3Cellipse cy='-15' rx='9' ry='14'/%3E%3Cellipse cy='-15' rx='9' ry='14' transform='rotate(72)'/%3E%3Cellipse cy='-15' rx='9' ry='14' transform='rotate(144)'/%3E%3Cellipse cy='-15' rx='9' ry='14' transform='rotate(216)'/%3E%3Cellipse cy='-15' rx='9' ry='14' transform='rotate(288)'/%3E%3Ccircle r='7' fill='%23fff5da'/%3E%3C/g%3E%3Cg fill='%239eb29b'%3E%3Cellipse cx='105' cy='95' rx='8' ry='19' transform='rotate(40 105 95)'/%3E%3Cellipse cx='125' cy='110' rx='8' ry='18' transform='rotate(-40 125 110)'/%3E%3C/g%3E%3C/svg%3E");
-
   display: flex;
-
   justify-content: center;
-
   align-items: center;
-
   padding: 20px;
-
 }
-
-[hidden] {
-
-  display: none !important;
-
-}
-
+[hidden] { display: none !important; }
 .game {
-
   width: 100%;
-
   max-width: 560px;
-
   background: var(--cream);
-
   padding: 26px;
-
   border-radius: 30px;
-
   box-shadow: 0 8px 35px #86576a22;
-
   text-align: center;
-
 }
-
 h1 {
-
   font-size: clamp(22px, 5vw, 32px);
-
   margin: 10px 0;
-
 }
-
 .subtitle {
-
   font-size: 14px;
-
   line-height: 1.8;
-
 }
-
 .settings {
-
   background: #f8edf0;
-
   padding: 20px;
-
   border-radius: 18px;
-
   margin: 20px 0;
-
 }
-
 .setting-label {
-
   display: block;
-
   font-size: 15px;
-
   margin-bottom: 12px;
-
 }
-
 #maxNumber {
-
   width: 110px;
-
   font-size: 28px;
-
   padding: 10px;
-
   border: 2px solid #dfbdc8;
-
   border-radius: 12px;
-
   background: white;
-
   color: var(--dark);
-
   text-align: center;
-
 }
-
 .range-note {
-
   font-size: 13px;
-
   margin: 10px 0 0;
-
 }
-
 .mode-options {
-
   display: grid;
-
   grid-template-columns: 1fr 1fr;
-
   gap: 12px;
-
   margin: 16px 0;
-
 }
-
 button {
-
   border: none;
-
   border-radius: 15px;
-
   cursor: pointer;
-
   font-family: inherit;
-
   touch-action: manipulation;
-
   -webkit-tap-highlight-color: transparent;
-
 }
-
-button:active {
-
-  transform: scale(.97);
-
-}
-
+button:active { transform: scale(.97); }
 button:disabled {
-
   opacity: .45;
-
   cursor: default;
-
 }
-
 .mode {
-
   padding: 22px 8px;
-
   font-size: 16px;
-
   line-height: 1.8;
-
   color: var(--dark);
-
   background: #f4e1e7;
-
   border: 2px solid transparent;
-
 }
-
 .mode.selected {
-
   border-color: var(--pink);
-
   background: #f1cdd9;
-
 }
-
 .mode-icon {
-
   display: block;
-
   font-size: 32px;
-
 }
-
 .stats {
-
   display: flex;
-
   justify-content: space-around;
-
   margin: 20px 0;
-
 }
-
-.stat {
-
-  font-size: 14px;
-
-}
-
+.stat { font-size: 14px; }
 .stat strong {
-
   display: block;
-
   font-size: 34px;
-
 }
-
 .timer-track {
-
   height: 12px;
-
   background: #eedde3;
-
   border-radius: 20px;
-
   overflow: hidden;
-
 }
-
 #timerBar {
-
   height: 100%;
-
   width: 100%;
-
   background: var(--pink);
-
   transition: width .1s linear;
-
 }
-
 #question {
-
   min-height: 100px;
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
   font-size: 42px;
-
   font-weight: bold;
-
 }
-
 #message {
-
   min-height: 48px;
-
   font-size: 16px;
-
   line-height: 1.5;
-
 }
-
 #answer {
-
   width: 100%;
-
   min-height: 65px;
-
   background: white;
-
   border: 2px solid #efd8e0;
-
   border-radius: 15px;
-
   font-size: 34px;
-
   color: var(--dark);
-
   text-align: center;
-
   margin-bottom: 14px;
-
 }
-
 .keypad {
-
   display: grid;
-
   grid-template-columns: repeat(3, 1fr);
-
   gap: 10px;
-
 }
-
 .key {
-
   padding: 15px 0;
-
   font-size: 27px;
-
   color: var(--dark);
-
   background: #f4e1e7;
-
 }
-
 .confirm {
-
   background: var(--green);
-
   color: white;
-
   font-size: 20px;
-
 }
-
 .actions {
-
   display: grid;
-
   grid-template-columns: 1fr 1fr;
-
   gap: 10px;
-
   margin-top: 16px;
-
 }
-
 .action {
-
   padding: 15px 5px;
-
   font-size: 15px;
-
   color: var(--dark);
-
   background: #f2e7e9;
-
 }
-
 .primary {
-
   width: 100%;
-
   background: var(--pink);
-
   color: white;
-
   font-size: 23px;
-
   padding: 18px;
-
   margin-top: 18px;
-
 }
-
 #mic {
-
   width: 100%;
-
   padding: 24px;
-
   background: #dce9dc;
-
   color: #506d55;
-
   font-size: 23px;
-
 }
-
 #voiceStatus {
-
   font-size: 14px;
-
   min-height: 24px;
-
   margin: 12px 0;
-
 }
-
 #resultScore {
-
   font-size: 64px;
-
   margin: 20px 0;
-
 }
-
+#resultDetail {
+  font-size: 16px;
+  line-height: 1.8;
+}
 footer {
-
   margin-top: 24px;
-
   font-size: 12px;
-
   letter-spacing: 1px;
-
   opacity: .8;
-
 }
-
 </style>
-
 </head>
-
 <body>
-
 <main class="game">
+<h1>🌷 まーちゃんの数字ゲーム</h1>
 
-  <h1>🌷 まーちゃんの数字ゲーム</h1>
-
-  <!-- 最初の画面 -->
-
-  <section id="homeScreen">
-
-    <p class="subtitle">
-
-      聞こえた数字を足してみよう！<br>
-
-      ひとつ前の数字と、新しい数字を足すよ。
-
+<section id="homeScreen">
+  <p class="subtitle">
+    聞こえた数字を足してみよう！<br>
+    ひとつ前の数字と、新しい数字を足すよ。
+  </p>
+  <div class="settings">
+    <label class="setting-label" for="maxNumber">
+      出題する数字の上限
+    </label>
+    <input id="maxNumber" type="number"
+      inputmode="numeric" min="1" step="1" value="13">
+    <p class="range-note" id="rangeNote">
+      1〜13の数字が出題されます
     </p>
-
-    <div class="settings">
-
-      <label class="setting-label" for="maxNumber">
-
-        出題する数字の上限
-
-      </label>
-
-      <!-- 初期値13・自由入力 -->
-
-      <input
-
-        id="maxNumber"
-
-        type="number"
-
-        inputmode="numeric"
-
-        min="1"
-
-        step="1"
-
-        value="13">
-
-      <p class="range-note" id="rangeNote">
-
-        1〜13の数字が出題されます
-
-      </p>
-
-    </div>
-
-    <p>回答方法を選んでね</p>
-
-    <div class="mode-options">
-
-      <button
-
-        id="voiceMode"
-
-        class="mode selected"
-
-        aria-pressed="true">
-
-        <span class="mode-icon">🎤</span>
-
-        声で回答する
-
-      </button>
-
-      <button
-
-        id="numberMode"
-
-        class="mode"
-
-        aria-pressed="false">
-
-        <span class="mode-icon">🔢</span>
-
-        入力で回答する
-
-      </button>
-
-    </div>
-
-    <button class="primary" id="start">
-
-      スタート
-
+  </div>
+  <p>回答方法を選んでね</p>
+  <div class="mode-options">
+    <button id="voiceMode" class="mode selected" aria-pressed="true">
+      <span class="mode-icon">🎤</span>
+      声で回答する
     </button>
-
-  </section>
-
-  <!-- ゲーム画面 -->
-
-  <section id="gameScreen" hidden>
-
-    <div class="stats">
-
-      <div class="stat">
-
-        のこり時間
-
-        <strong id="time">20</strong>
-
-      </div>
-
-      <div class="stat">
-
-        正解
-
-        <strong id="score">0</strong>
-
-      </div>
-
-    </div>
-
-    <div class="timer-track">
-
-      <div id="timerBar"></div>
-
-    </div>
-
-    <div id="question">🌸</div>
-
-    <div id="message" aria-live="polite">
-
-      数字をよく聞いてね
-
-    </div>
-
-    <!-- 音声回答 -->
-
-    <div id="voicePanel" hidden>
-
-      <button id="mic">
-
-        🎤 声で答える
-
-      </button>
-
-      <div id="voiceStatus"></div>
-
-    </div>
-
-    <!-- 数字入力回答 -->
-
-    <div id="numberPanel" hidden>
-
-      <input
-
-        id="answer"
-
-        type="text"
-
-        inputmode="none"
-
-        readonly
-
-        aria-label="答え"
-
-        placeholder="答え">
-
-      <div class="keypad">
-
-        <button class="key" data-number="1">1</button>
-
-        <button class="key" data-number="2">2</button>
-
-        <button class="key" data-number="3">3</button>
-
-        <button class="key" data-number="4">4</button>
-
-        <button class="key" data-number="5">5</button>
-
-        <button class="key" data-number="6">6</button>
-
-        <button class="key" data-number="7">7</button>
-
-        <button class="key" data-number="8">8</button>
-
-        <button class="key" data-number="9">9</button>
-
-        <button class="key" id="clear">消す</button>
-
-        <button class="key" data-number="0">0</button>
-
-        <button class="key confirm" id="submit">決定</button>
-
-      </div>
-
-    </div>
-
-    <div class="actions">
-
-      <button class="action" id="repeat">
-
-        🔊 もう一度聞く
-
-      </button>
-
-      <button class="action" id="switchMode">
-
-        🔢 入力に切り替え
-
-      </button>
-
-    </div>
-
-    <button class="primary" id="stop">
-
-      ゲームを終了
-
+    <button id="numberMode" class="mode" aria-pressed="false">
+      <span class="mode-icon">🔢</span>
+      入力で回答する
     </button>
+  </div>
+  <button class="primary" id="start">スタート</button>
+</section>
 
-  </section>
+<section id="gameScreen" hidden>
+  <div class="stats">
+    <div class="stat">
+      のこり時間
+      <strong id="time">20</strong>
+    </div>
+    <div class="stat">
+      正解
+      <strong id="score">0</strong>
+    </div>
+  </div>
+  <div class="timer-track">
+    <div id="timerBar"></div>
+  </div>
+  <div id="question">🌸</div>
+  <div id="message" aria-live="polite">
+    数字をよく聞いてね
+  </div>
 
-  <!-- 結果画面 -->
+  <div id="voicePanel" hidden>
+    <button id="mic">🎤 マイクを再開</button>
+    <div id="voiceStatus"></div>
+  </div>
 
-  <section id="resultScreen" hidden>
+  <div id="numberPanel" hidden>
+    <input id="answer" type="text" inputmode="none"
+      readonly aria-label="答え" placeholder="答え">
+    <div class="keypad">
+      <button class="key" data-number="1">1</button>
+      <button class="key" data-number="2">2</button>
+      <button class="key" data-number="3">3</button>
+      <button class="key" data-number="4">4</button>
+      <button class="key" data-number="5">5</button>
+      <button class="key" data-number="6">6</button>
+      <button class="key" data-number="7">7</button>
+      <button class="key" data-number="8">8</button>
+      <button class="key" data-number="9">9</button>
+      <button class="key" id="clear">消す</button>
+      <button class="key" data-number="0">0</button>
+      <button class="key confirm" id="submit">決定</button>
+    </div>
+  </div>
 
-    <p>🌷 おつかれさま！ 🌷</p>
+  <div class="actions">
+    <button class="action" id="repeat">🔊 もう一度聞く</button>
+    <button class="action" id="switchMode">🔢 入力に切り替え</button>
+  </div>
+  <button class="primary" id="stop">ゲームを終了</button>
+</section>
 
-    <div id="resultScore">0</div>
+<section id="resultScreen" hidden>
+  <p>🌷 おつかれさま！ 🌷</p>
+  <div id="resultScore">0</div>
+  <p>問正解しました！</p>
+  <p id="resultDetail"></p>
+  <button class="primary" id="retry">もう一度あそぶ</button>
+  <button class="action" id="back"
+    style="margin-top:12px;width:100%">
+    最初の画面に戻る
+  </button>
+</section>
 
-    <p>問正解しました！</p>
-
-    <button class="primary" id="retry">
-
-      もう一度あそぶ
-
-    </button>
-
-    <button class="action" id="back"
-
-            style="margin-top:12px;width:100%">
-
-      最初の画面に戻る
-
-    </button>
-
-  </section>
-
-  <footer>
-
-    Made with love ♡<br>
-
-    作成者：はっつとりっつ
-
-  </footer>
-
+<footer>
+  Made with love ♡<br>
+  作成者：はっつとりっつ
+</footer>
 </main>
 
 <script>
-
 const $ = id => document.getElementById(id);
-
 const LIMIT = 20;
+const synth = window.speechSynthesis;
+const Recognition = window.SpeechRecognition ||
+                    window.webkitSpeechRecognition;
 
 let mode = "voice";
-
 let maxNumber = 13;
-
 let previous = 0;
-
 let current = 0;
-
 let correctAnswer = 0;
-
 let score = 0;
-
 let running = false;
-
 let ready = false;
-
 let firstQuestion = true;
-
 let timer = null;
-
 let deadline = 0;
-
 let session = 0;
-
+let round = 0;
 let speechToken = 0;
-
 let recognition = null;
-
+let reconnectTimer = null;
+let micWatchdog = null;
+let micFailures = 0;
 let voices = [];
-
-const synth = window.speechSynthesis;
-
-const Recognition =
-
-  window.SpeechRecognition ||
-
-  window.webkitSpeechRecognition;
-
-// 数字の上限を自由入力
+let utterance = null;
 
 function validMaxNumber() {
-
-  const value = Number($("maxNumber").value);
-
-  return Number.isSafeInteger(value) &&
-
-         value >= 1 &&
-
-         value <= Math.floor(Number.MAX_SAFE_INTEGER / 2);
-
+  const n = Number($("maxNumber").value);
+  return Number.isSafeInteger(n) &&
+    n >= 1 &&
+    n <= Math.floor(Number.MAX_SAFE_INTEGER / 2);
 }
 
-$("maxNumber").addEventListener("input", () => {
-
-  if (validMaxNumber()) {
-
-    $("rangeNote").textContent =
-
-      `1〜${$("maxNumber").value}の数字が出題されます`;
-
-    $("start").disabled = false;
-
-  } else {
-
-    $("rangeNote").textContent =
-
-      "1以上の整数を入力してね";
-
-    $("start").disabled = true;
-
-  }
-
-});
-
-// 回答方法の選択
-
-function setMode(newMode) {
-
-  mode = newMode;
-
-  $("voiceMode").classList.toggle(
-
-    "selected", mode === "voice"
-
-  );
-
-  $("numberMode").classList.toggle(
-
-    "selected", mode === "number"
-
-  );
-
-  $("voiceMode").setAttribute(
-
-    "aria-pressed", mode === "voice"
-
-  );
-
-  $("numberMode").setAttribute(
-
-    "aria-pressed", mode === "number"
-
-  );
-
-  $("voicePanel").hidden = mode !== "voice";
-
-  $("numberPanel").hidden = mode !== "number";
-
-  $("switchMode").textContent =
-
-    mode === "voice"
-
-      ? "🔢 入力に切り替え"
-
-      : "🎤 音声に切り替え";
-
-  stopRecognition();
-
-  $("voiceStatus").textContent = "";
-
-  updateControls();
-
-}
-
-$("voiceMode").onclick = () => setMode("voice");
-
-$("numberMode").onclick = () => setMode("number");
-
-// 女性の日本語音声を優先
-
-function loadVoices() {
-
-  if (synth) voices = synth.getVoices();
-
-}
-
-if (synth) {
-
-  loadVoices();
-
-  synth.addEventListener("voiceschanged", loadVoices);
-
-}
-
-function chooseVoice() {
-
-  const japanese = voices.filter(
-
-    v => /^ja/i.test(v.lang)
-
-  );
-
-  return japanese.find(v =>
-
-    /Kyoko|O-ren|Oren|Nanami|Haruka|Ayumi|Female|女性/i
-
-      .test(v.name)
-
-  ) || japanese[0] || null;
-
-}
-
-function stopRecognition() {
-
-  if (recognition) {
-
-    const old = recognition;
-
-    recognition = null;
-
-    try {
-
-      old.abort();
-
-    } catch (e) {}
-
-  }
-
-}
-
-// 数字の読み上げ
-
-function speak(text, fallback, done) {
-
-  const token = ++speechToken;
-
-  let completed = false;
-
-  let watchdog;
-
-  function finish(failed = false) {
-
-    if (completed) return;
-
-    completed = true;
-
-    clearTimeout(watchdog);
-
-    if (token !== speechToken) return;
-
-    if (failed) {
-
-      $("question").textContent = fallback;
-
-      $("message").textContent =
-
-        "音声が使えないため、数字を表示しています";
-
-    }
-
-    if (done) done();
-
-  }
-
-  if (!synth || !window.SpeechSynthesisUtterance) {
-
-    finish(true);
-
-    return;
-
-  }
-
-  try {
-
-    synth.cancel();
-
-    const utterance =
-
-      new SpeechSynthesisUtterance(text);
-
-    utterance.lang = "ja-JP";
-
-    utterance.rate = 0.85;
-
-    utterance.pitch = 1.05;
-
-    utterance.volume = 1;
-
-    const voice = chooseVoice();
-
-    if (voice) utterance.voice = voice;
-
-    utterance.onend = () => finish();
-
-    utterance.onerror = () => finish(true);
-
-    watchdog = setTimeout(() => {
-
-      if (token !== speechToken) return;
-
-      finish(true);
-
-      synth.cancel();
-
-    }, 4500);
-
-    synth.speak(utterance);
-
-  } catch (e) {
-
-    finish(true);
-
-  }
-
-}
-
-// 1から設定した上限までランダム出題
+$("maxNumber").oninput = () => {
+  const valid = validMaxNumber();
+  $("start").disabled = !valid;
+  $("rangeNote").textContent = valid
+    ? `1〜${$("maxNumber").value}の数字が出題されます`
+    : "1以上の整数を入力してね";
+};
 
 function randomNumber() {
-
   return Math.floor(Math.random() * maxNumber) + 1;
-
-}
-
-function updateControls() {
-
-  document.querySelectorAll(".key").forEach(
-
-    b => b.disabled = !ready
-
-  );
-
-  $("mic").disabled = !ready || !Recognition;
-
-  $("repeat").disabled = !ready;
-
-  if (!Recognition) {
-
-    $("mic").textContent = "音声回答非対応";
-
-  }
-
 }
 
 function showScreen(name) {
-
   $("homeScreen").hidden = name !== "home";
-
   $("gameScreen").hidden = name !== "game";
-
   $("resultScreen").hidden = name !== "result";
-
 }
 
-function updateTimer() {
-
-  if (!running) return;
-
-  const remaining = Math.max(
-
-    0, deadline - performance.now()
-
-  );
-
-  $("time").textContent =
-
-    Math.ceil(remaining / 1000);
-
-  $("timerBar").style.width =
-
-    (remaining / (LIMIT * 1000) * 100) + "%";
-
-  if (remaining <= 0) endGame();
-
+function updateControls() {
+  document.querySelectorAll(".key").forEach(b => {
+    b.disabled = !ready;
+  });
+  $("mic").disabled = !ready || !Recognition;
+  $("repeat").disabled = !ready;
 }
 
-function readQuestion() {
+function setMode(newMode) {
+  stopRecognition();
+  mode = newMode;
 
+  $("voiceMode").classList.toggle("selected", mode === "voice");
+  $("numberMode").classList.toggle("selected", mode === "number");
+  $("voiceMode").setAttribute("aria-pressed", mode === "voice");
+  $("numberMode").setAttribute("aria-pressed", mode === "number");
+
+  $("voicePanel").hidden = mode !== "voice";
+  $("numberPanel").hidden = mode !== "number";
+
+  $("switchMode").textContent = mode === "voice"
+    ? "🔢 入力に切り替え"
+    : "🎤 音声に切り替え";
+
+  $("voiceStatus").textContent = "";
+  $("mic").hidden = true;
+  micFailures = 0;
+  updateControls();
+
+  if (running && ready) {
+    $("message").textContent = mode === "voice"
+      ? "声で答えてね"
+      : "答えを入力してね";
+    if (mode === "voice") listen();
+  }
+}
+
+$("voiceMode").onclick = () => setMode("voice");
+$("numberMode").onclick = () => setMode("number");
+
+function loadVoices() {
+  if (synth) voices = synth.getVoices();
+}
+
+if (synth) {
+  loadVoices();
+  synth.addEventListener("voiceschanged", loadVoices);
+}
+
+function chooseVoice() {
+  const japanese = voices.filter(v => /^ja/i.test(v.lang));
+  return japanese.find(v =>
+    /Kyoko|O-ren|Oren|Nanami|Haruka|Ayumi|Female|女性/i.test(v.name)
+  ) || japanese[0] || null;
+}
+
+function speak(text, fallback, done) {
+  const token = ++speechToken;
+  let completed = false;
+  let watchdog;
+
+  function finish(failed = false) {
+    if (completed) return;
+    completed = true;
+    clearTimeout(watchdog);
+
+    if (token !== speechToken || !running) return;
+
+    if (failed) {
+      $("question").textContent = fallback;
+      $("message").textContent =
+        "音声が使えないため、数字を表示しています";
+    }
+    done();
+  }
+
+  if (!synth || !window.SpeechSynthesisUtterance) {
+    finish(true);
+    return;
+  }
+
+  try {
+    synth.cancel();
+    synth.resume();
+
+    utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ja-JP";
+    utterance.rate = 0.85;
+    utterance.pitch = 1.05;
+    utterance.volume = 1;
+
+    const voice = chooseVoice();
+    if (voice) utterance.voice = voice;
+
+    utterance.onend = () => finish();
+    utterance.onerror = () => finish(true);
+
+    watchdog = setTimeout(() => {
+      if (token !== speechToken) return;
+      finish(true);
+      synth.cancel();
+    }, 5000);
+
+    synth.speak(utterance);
+  } catch (e) {
+    finish(true);
+  }
+}
+
+// タイマーを停止
+function stopTimer() {
+  clearInterval(timer);
+  timer = null;
+  deadline = 0;
+}
+
+// 新しい問題ごとに20秒へリセット
+function startQuestionTimer() {
+  stopTimer();
+
+  deadline = performance.now() + LIMIT * 1000;
+  $("time").textContent = LIMIT;
+  $("timerBar").style.transition = "none";
+  $("timerBar").style.width = "100%";
+
+  void $("timerBar").offsetWidth;
+  $("timerBar").style.transition = "width .1s linear";
+
+  const activeSession = session;
+  const activeRound = round;
+
+  timer = setInterval(() => {
+    if (!running ||
+        activeSession !== session ||
+        activeRound !== round) return;
+
+    const remaining = Math.max(
+      0, deadline - performance.now()
+    );
+
+    $("time").textContent = Math.ceil(remaining / 1000);
+    $("timerBar").style.width =
+      remaining / (LIMIT * 1000) * 100 + "%";
+
+    if (remaining <= 0) {
+      endGame(`時間切れ！ 正しい答え：${correctAnswer}`);
+    }
+  }, 50);
+}
+
+function stopRecognition() {
+  clearTimeout(reconnectTimer);
+  clearTimeout(micWatchdog);
+
+  reconnectTimer = null;
+  micWatchdog = null;
+
+  const old = recognition;
+  recognition = null;
+
+  if (old) {
+    try { old.abort(); } catch (e) {}
+  }
+}
+
+// 日本語の読み方を数字に変換
+function parseSpokenNumber(text) {
+  text = text.normalize("NFKC").trim()
+    .replace(/[、。,.!！?？\s]/g, "")
+    .replace(/(?:です|だよ|だ)$/, "");
+
+  if (/^\d+$/.test(text)) {
+    const n = Number(text);
+    return Number.isSafeInteger(n) ? n : null;
+  }
+
+  text = text.replace(/[\u30a1-\u30f6]/g,
+    c => String.fromCharCode(c.charCodeAt(0) - 96));
+
+  const readings = [
+    ["さんぜん","三千"], ["はっせん","八千"],
+    ["さんびゃく","三百"], ["ろっぴゃく","六百"],
+    ["はっぴゃく","八百"], ["ちょう","兆"],
+    ["ひゃく","百"], ["じゅう","十"],
+    ["せん","千"], ["まん","万"], ["おく","億"],
+    ["きゅう","九"], ["はち","八"], ["なな","七"],
+    ["しち","七"], ["ろく","六"], ["よん","四"],
+    ["さん","三"], ["いち","一"], ["ぜろ","零"],
+    ["れい","零"], ["に","二"], ["ご","五"],
+    ["し","四"], ["く","九"]
+  ];
+
+  for (const [reading, kanji] of readings) {
+    text = text.split(reading).join(kanji);
+  }
+
+  if (!/^[0-9零〇一二三四五六七八九十百千万億兆]+$/.test(text)) {
+    return null;
+  }
+
+  const digits = {
+    "零":0, "〇":0, "一":1, "二":2, "三":3,
+    "四":4, "五":5, "六":6, "七":7, "八":8, "九":9
+  };
+  const smallUnits = {"十":10,"百":100,"千":1000};
+  const largeUnits = {
+    "万":10000,"億":100000000,"兆":1000000000000
+  };
+
+  let total = 0;
+  let section = 0;
+  let number = 0;
+
+  for (const c of text) {
+    if (c in digits) {
+      number = number * 10 + digits[c];
+    } else if (/^\d$/.test(c)) {
+      number = number * 10 + Number(c);
+    } else if (c in smallUnits) {
+      section += (number || 1) * smallUnits[c];
+      number = 0;
+    } else if (c in largeUnits) {
+      total += (section + number || 1) * largeUnits[c];
+      section = 0;
+      number = 0;
+    }
+  }
+
+  const result = total + section + number;
+  return Number.isSafeInteger(result) ? result : null;
+}
+
+function scheduleReconnect(delay = 150) {
+  clearTimeout(reconnectTimer);
+
+  const activeSession = session;
+  const activeRound = round;
+
+  reconnectTimer = setTimeout(() => {
+    if (running && ready &&
+        mode === "voice" &&
+        activeSession === session &&
+        activeRound === round) {
+      listen();
+    }
+  }, delay);
+}
+
+function micUnavailable(message) {
+  stopRecognition();
+  $("mic").hidden = false;
+  $("voiceStatus").textContent = message;
+}
+
+// 自動音声認識
+function listen() {
+  if (!running || !ready || mode !== "voice") return;
+  if (recognition) return;
+
+  if (!Recognition) {
+    setMode("number");
+    return;
+  }
+
+  clearTimeout(reconnectTimer);
+
+  const activeSession = session;
+  const activeRound = round;
+
+  try {
+    const rec = new Recognition();
+    recognition = rec;
+
+    rec.lang = "ja-JP";
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    $("mic").hidden = true;
+    $("voiceStatus").textContent = "🎤 マイクに接続しています…";
+
+    function isCurrent() {
+      return recognition === rec &&
+        running && ready &&
+        mode === "voice" &&
+        activeSession === session &&
+        activeRound === round;
+    }
+
+    rec.onstart = () => {
+      if (!isCurrent()) return;
+      clearTimeout(micWatchdog);
+      $("voiceStatus").textContent = "🎤 答えを聞いています…";
+    };
+
+    rec.onresult = event => {
+      if (!isCurrent()) return;
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+        const transcript = result[0].transcript;
+        const number = parseSpokenNumber(transcript);
+
+        // 認識途中の結果をすぐに表示
+        $("voiceStatus").textContent = "聞き取り：" + transcript;
+
+        // 誤判定を防ぐため確定結果で採点
+        if (!result.isFinal) continue;
+
+        if (number === null) {
+          $("voiceStatus").textContent = "もう一度、数字を答えてね";
+          continue;
+        }
+
+        micFailures = 0;
+        checkAnswer(String(number));
+        return;
+      }
+    };
+
+    rec.onerror = event => {
+      if (!isCurrent()) return;
+      if (event.error === "aborted") return;
+
+      if (event.error === "no-speech") {
+        stopRecognition();
+        scheduleReconnect();
+        return;
+      }
+
+      if (event.error === "network" ||
+          event.error === "audio-capture") {
+        micFailures++;
+        if (micFailures <= 2) {
+          stopRecognition();
+          scheduleReconnect(250);
+          return;
+        }
+      }
+
+      micUnavailable(
+        "マイクを再開するか、数字入力に切り替えてね"
+      );
+    };
+
+    rec.onend = () => {
+      if (recognition !== rec) return;
+
+      clearTimeout(micWatchdog);
+      recognition = null;
+
+      if (running && ready && mode === "voice") {
+        scheduleReconnect();
+      }
+    };
+
+    micWatchdog = setTimeout(() => {
+      if (!isCurrent()) return;
+
+      micFailures++;
+
+      if (micFailures <= 2) {
+        stopRecognition();
+        scheduleReconnect(200);
+      } else {
+        micUnavailable("マイクの接続を確認してね");
+      }
+    }, 4000);
+
+    rec.start();
+
+  } catch (e) {
+    micFailures++;
+    stopRecognition();
+
+    if (micFailures <= 2) {
+      scheduleReconnect(250);
+    } else {
+      micUnavailable("マイクを押すか、数字入力に切り替えてね");
+    }
+  }
+}
+
+// 問題の読み上げ
+function readQuestion(isNewQuestion = true) {
   if (!running) return;
 
   ready = false;
-
   stopRecognition();
-
   updateControls();
 
   $("question").textContent = "♪";
-
   $("message").textContent = "数字をよく聞いてね";
-
   $("voiceStatus").textContent = "";
 
   const text = firstQuestion
-
     ? `${previous}、${current}`
-
     : `${current}`;
 
   const fallback = firstQuestion
-
     ? `${previous} と ${current}`
-
     : `${current}`;
 
   const activeSession = session;
+  const activeRound = round;
+
+  // 読み上げ開始と同時に20秒スタート
+  if (isNewQuestion) {
+    startQuestionTimer();
+  }
 
   speak(text, fallback, () => {
+    if (!running ||
+        activeSession !== session ||
+        activeRound !== round) return;
 
-    if (!running || activeSession !== session) return;
+    if (performance.now() >= deadline) {
+      endGame(`時間切れ！ 正しい答え：${correctAnswer}`);
+      return;
+    }
 
     ready = true;
 
     if ($("question").textContent === "♪") {
-
       $("question").textContent = "？";
-
-      $("message").textContent =
-
-        mode === "voice"
-
-          ? "声で答えてね"
-
-          : "答えを入力してね";
-
+      $("message").textContent = mode === "voice"
+        ? "声で答えてね"
+        : "答えを入力してね";
     }
 
     updateControls();
 
+    // 読み上げ終了後、すぐにマイクを起動
+    if (mode === "voice") listen();
   });
-
 }
 
-// ゲーム開始
-
 function startGame() {
+  if (running || !validMaxNumber()) return;
 
-  if (!validMaxNumber()) return;
+  stopTimer();
+  stopRecognition();
 
   maxNumber = Number($("maxNumber").value);
-
   session++;
+  round = 1;
 
   running = true;
-
   ready = false;
-
   score = 0;
-
+  micFailures = 0;
   firstQuestion = true;
 
   previous = randomNumber();
-
   current = randomNumber();
-
   correctAnswer = previous + current;
 
   $("score").textContent = 0;
-
   $("time").textContent = LIMIT;
-
   $("timerBar").style.width = "100%";
-
   $("answer").value = "";
-
-  // 音声認識非対応なら数字入力へ
+  $("resultDetail").textContent = "";
+  $("voiceStatus").textContent = "";
+  $("mic").hidden = true;
 
   if (mode === "voice" && !Recognition) {
-
     setMode("number");
-
   } else {
-
     setMode(mode);
-
   }
 
   showScreen("game");
-
-  deadline = performance.now() + LIMIT * 1000;
-
-  clearInterval(timer);
-
-  timer = setInterval(updateTimer, 100);
-
-  readQuestion();
-
+  readQuestion(true);
 }
 
+// 回答判定
 function checkAnswer(value) {
-
   if (!running || !ready || value === "") return;
 
   if (performance.now() >= deadline) {
-
-    endGame();
-
+    endGame(`時間切れ！ 正しい答え：${correctAnswer}`);
     return;
-
   }
 
   ready = false;
-
   stopRecognition();
-
+  stopTimer();
   updateControls();
 
   const answer = Number(value);
 
-  if (answer === correctAnswer) {
-
-    score++;
-
-    $("score").textContent = score;
-
-    $("message").textContent = "🌷 正解！";
-
-  } else {
-
-    $("message").textContent =
-
-      `正解は ${correctAnswer} だよ`;
-
-  }
-
-  $("answer").value = "";
-
-  $("voiceStatus").textContent = "";
-
-  const activeSession = session;
-
-  setTimeout(() => {
-
-    if (!running || activeSession !== session) return;
-
-    // 累積ではなく直前の数字との足し算
-
-    previous = current;
-
-    current = randomNumber();
-
-    correctAnswer = previous + current;
-
-    firstQuestion = false;
-
-    readQuestion();
-
-  }, 650);
-
-}
-
-// ゲーム終了
-
-function endGame() {
-
-  running = false;
-
-  ready = false;
-
-  session++;
-
-  speechToken++;
-
-  clearInterval(timer);
-
-  stopRecognition();
-
-  if (synth) synth.cancel();
-
-  $("answer").value = "";
-
-  $("resultScore").textContent = score;
-
-  updateControls();
-
-  showScreen("result");
-
-}
-
-// 日本語の音声回答を数字に変換
-
-function parseSpokenNumber(text) {
-
-  text = text.trim().normalize("NFKC")
-
-    .replace(/,/g, "");
-
-  const arabic = text.match(/\d+/);
-
-  if (arabic) return Number(arabic[0]);
-
-  const readings = [
-
-    ["ゼロ", "零"],
-
-    ["きゅう", "九"],
-
-    ["はち", "八"],
-
-    ["なな", "七"],
-
-    ["ろく", "六"],
-
-    ["よん", "四"],
-
-    ["さん", "三"],
-
-    ["いち", "一"],
-
-    ["じゅう", "十"],
-
-    ["ひゃく", "百"],
-
-    ["せん", "千"],
-
-    ["に", "二"],
-
-    ["ご", "五"]
-
-  ];
-
-  readings.forEach(([reading, kanji]) => {
-
-    text = text.split(reading).join(kanji);
-
-  });
-
-  const match =
-
-    text.match(/[零〇一二三四五六七八九十百千万億兆]+/);
-
-  if (!match) return null;
-
-  const digits = {
-
-    "零":0, "〇":0, "一":1, "二":2,
-
-    "三":3, "四":4, "五":5, "六":6,
-
-    "七":7, "八":8, "九":9
-
-  };
-
-  const smallUnits = {
-
-    "十":10, "百":100, "千":1000
-
-  };
-
-  const largeUnits = {
-
-    "万":10000,
-
-    "億":100000000,
-
-    "兆":1000000000000
-
-  };
-
-  let total = 0;
-
-  let section = 0;
-
-  let number = 0;
-
-  for (const c of match[0]) {
-
-    if (c in digits) {
-
-      number = number * 10 + digits[c];
-
-    } else if (c in smallUnits) {
-
-      section += (number || 1) * smallUnits[c];
-
-      number = 0;
-
-    } else if (c in largeUnits) {
-
-      total += (section + number || 1) * largeUnits[c];
-
-      section = 0;
-
-      number = 0;
-
-    }
-
-  }
-
-  return total + section + number;
-
-}
-
-// 音声回答
-
-function listen() {
-
-  if (!running || !ready || mode !== "voice") return;
-
-  if (!Recognition) {
-
-    setMode("number");
-
-    $("message").textContent =
-
-      "数字ボタンで答えてね";
-
-    return;
-
-  }
-
-  stopRecognition();
-
-  try {
-
-    const rec = new Recognition();
-
-    recognition = rec;
-
-    rec.lang = "ja-JP";
-
-    rec.continuous = false;
-
-    rec.interimResults = false;
-
-    $("voiceStatus").textContent =
-
-      "🎤 聞いています…";
-
-    rec.onresult = event => {
-
-      if (recognition !== rec) return;
-
-      const transcript =
-
-        event.results[0][0].transcript;
-
-      const number = parseSpokenNumber(transcript);
-
-      if (number === null || number < 0) {
-
-        $("voiceStatus").textContent =
-
-          "もう一度話してね";
-
-        return;
-
-      }
-
-      $("voiceStatus").textContent =
-
-        `${number} と聞こえました`;
-
-      checkAnswer(String(number));
-
-    };
-
-    rec.onerror = event => {
-
-      if (recognition !== rec) return;
-
-      if (event.error === "aborted") return;
-
-      setMode("number");
-
-      $("message").textContent =
-
-        "音声が使えないため、数字入力に切り替えました";
-
-    };
-
-    rec.onend = () => {
-
-      if (recognition === rec) {
-
-        recognition = null;
-
-        if (ready) {
-
-          $("voiceStatus").textContent =
-
-            "マイクを押して答えてね";
-
-        }
-
-      }
-
-    };
-
-    rec.start();
-
-  } catch (e) {
-
-    setMode("number");
-
-    $("message").textContent =
-
-      "数字ボタンで答えてね";
-
-  }
-
-}
-
-// 数字ボタン
-
-document.querySelectorAll("[data-number]")
-
-  .forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      if (!ready) return;
-
-      const maxLength =
-
-        String(maxNumber * 2).length;
-
-      if ($("answer").value.length < maxLength) {
-
-        $("answer").value +=
-
-          button.dataset.number;
-
-      }
-
-    });
-
-  });
-
-$("clear").onclick = () => {
-
-  $("answer").value = "";
-
-};
-
-$("submit").onclick = () => {
-
-  checkAnswer($("answer").value);
-
-};
-
-$("switchMode").onclick = () => {
-
-  const newMode =
-
-    mode === "voice" ? "number" : "voice";
-
-  if (newMode === "voice" && !Recognition) {
-
-    $("message").textContent =
-
-      "この端末は音声回答に対応していません";
-
-    return;
-
-  }
-
-  setMode(newMode);
-
-};
-
-$("start").onclick = startGame;
-
-$("stop").onclick = endGame;
-
-$("mic").onclick = listen;
-
-$("repeat").onclick = readQuestion;
-
-$("retry").onclick = startGame;
-
-$("back").onclick = () => {
-
-  showScreen("home");
-
-};
-
-setMode("voice");
-
-showScreen("home");
-
-// ========================================
-// 音声回答の自動化・不正解時の終了処理
-// ========================================
-
-let autoListenTimer = null;
-
-function cancelAutoListen() {
-  clearTimeout(autoListenTimer);
-  autoListenTimer = null;
-}
-
-// 読み上げ終了後、自動でマイクを起動
-function scheduleAutoListen() {
-  cancelAutoListen();
-
-  if (!running || !ready || mode !== "voice") return;
-
-  autoListenTimer = setTimeout(() => {
-    if (running && ready && mode === "voice") {
-      listen();
-    }
-  }, 150);
-}
-
-// マイクの自動起動
-const originalReadQuestion = readQuestion;
-
-readQuestion = function () {
-  cancelAutoListen();
-  originalReadQuestion();
-};
-
-const originalSpeak = speak;
-
-speak = function (text, fallback, done) {
-  originalSpeak(text, fallback, () => {
-    if (done) done();
-    scheduleAutoListen();
-  });
-};
-
-// 音声回答
-listen = function () {
-  if (!running || !ready || mode !== "voice") return;
-
-  if (!Recognition) {
-    setMode("number");
-    return;
-  }
-
-  cancelAutoListen();
-  stopRecognition();
-
-  try {
-    const rec = new Recognition();
-    recognition = rec;
-
-    rec.lang = "ja-JP";
-    rec.continuous = false;
-    rec.interimResults = false;
-
-    $("mic").hidden = true;
-    $("voiceStatus").textContent =
-      "🎤 答えを聞いています…";
-
-    rec.onresult = event => {
-      if (recognition !== rec || !running || !ready) return;
-
-      const transcript =
-        event.results[0][0].transcript;
-
-      const number = parseSpokenNumber(transcript);
-
-      if (number === null) {
-        $("voiceStatus").textContent =
-          "もう一度答えてね";
-        return;
-      }
-
-      checkAnswer(String(number));
-    };
-
-    rec.onerror = event => {
-      if (recognition !== rec) return;
-
-      if (event.error === "aborted") return;
-
-      if (event.error === "no-speech") {
-        return;
-      }
-
-      recognition = null;
-      rec.onend = null;
-
-      $("mic").hidden = false;
-      $("mic").textContent = "🎤 マイクを再開";
-
-      $("voiceStatus").textContent =
-        "マイクを再開するか、数字入力に切り替えてね";
-    };
-
-    rec.onend = () => {
-      if (recognition !== rec) return;
-
-      recognition = null;
-
-      if (running && ready && mode === "voice") {
-        scheduleAutoListen();
-      }
-    };
-
-    rec.start();
-
-  } catch (e) {
-    stopRecognition();
-
-    $("mic").hidden = false;
-    $("mic").textContent = "🎤 マイクを再開";
-
-    $("voiceStatus").textContent =
-      "マイクを押すか、数字入力に切り替えてね";
-  }
-};
-
-// 正解・不正解の判定
-checkAnswer = function (value) {
-  if (!running || !ready || value === "") return;
-
-  if (performance.now() >= deadline) {
-    endGame();
-    return;
-  }
-
-  ready = false;
-
-  cancelAutoListen();
-  stopRecognition();
-  updateControls();
-
-  const answer = Number(value);
-
-  // 不正解なら即終了
+  // 不正解なら終了
   if (answer !== correctAnswer) {
-    const expected = correctAnswer;
-    const entered = answer;
-
-    endGame();
-
-    $("resultDetail").textContent =
-      `あなたの答え：${entered} ／ 正しい答え：${expected}`;
-
+    endGame(
+      `あなたの答え：${answer} ／ 正しい答え：${correctAnswer}`
+    );
     return;
   }
 
   // 正解
   score++;
   $("score").textContent = score;
-
+  $("question").textContent = "🌸";
   $("message").textContent = "🌷 正解！";
   $("voiceStatus").textContent = "";
   $("answer").value = "";
 
   const activeSession = session;
 
-  // 自動で次の問題へ
   setTimeout(() => {
     if (!running || activeSession !== session) return;
 
+    // 前の答えではなく、直前に聞いた数字を使う
     previous = current;
     current = randomNumber();
-
     correctAnswer = previous + current;
     firstQuestion = false;
+    round++;
 
-    readQuestion();
-
+    // 次の問題は再び20秒
+    readQuestion(true);
   }, 350);
+}
+
+function endGame(detail = "") {
+  if (!running) return;
+
+  running = false;
+  ready = false;
+  session++;
+  speechToken++;
+
+  stopTimer();
+  stopRecognition();
+
+  if (synth) synth.cancel();
+
+  $("answer").value = "";
+  $("resultScore").textContent = score;
+  $("resultDetail").textContent = detail;
+
+  updateControls();
+  showScreen("result");
+}
+
+// 数字入力
+document.querySelectorAll("[data-number]").forEach(button => {
+  button.onclick = () => {
+    if (!running || !ready) return;
+
+    const maxLength = String(maxNumber * 2).length;
+
+    if ($("answer").value.length < maxLength) {
+      $("answer").value += button.dataset.number;
+    }
+  };
+});
+
+$("clear").onclick = () => {
+  $("answer").value = "";
 };
-
-// 結果画面に正しい答えを表示
-const resultDetail = document.createElement("p");
-
-resultDetail.id = "resultDetail";
-resultDetail.style.color = "#86576a";
-resultDetail.style.fontSize = "16px";
-resultDetail.style.lineHeight = "1.8";
-
-$("retry").before(resultDetail);
-
-// ゲーム開始時の初期化
-const originalStartGame = startGame;
-
-startGame = function () {
-  cancelAutoListen();
-
-  $("resultDetail").textContent = "";
-  $("mic").hidden = true;
-
-  originalStartGame();
-};
-
-// ゲーム終了時の処理
-const originalEndGame = endGame;
-
-endGame = function () {
-  cancelAutoListen();
-  originalEndGame();
-};
-
-// 回答方法の途中切り替え
-const originalSetMode = setMode;
-
-setMode = function (newMode) {
-  cancelAutoListen();
-
-  originalSetMode(newMode);
-
-  $("mic").hidden = true;
-
-  if (running && ready && mode === "voice") {
-    scheduleAutoListen();
-  }
-};
-
-// ボタンのイベントを更新
-$("start").onclick = startGame;
-$("retry").onclick = startGame;
-$("stop").onclick = endGame;
-$("repeat").onclick = readQuestion;
-$("mic").onclick = listen;
 
 $("submit").onclick = () => {
   checkAnswer($("answer").value);
 };
 
+$("switchMode").onclick = () => {
+  const newMode = mode === "voice" ? "number" : "voice";
+
+  if (newMode === "voice" && !Recognition) {
+    $("message").textContent =
+      "この端末は音声回答に対応していません";
+    return;
+  }
+
+  setMode(newMode);
+};
+
+$("start").onclick = startGame;
+$("retry").onclick = startGame;
+$("stop").onclick = () => endGame();
+
+$("mic").onclick = () => {
+  micFailures = 0;
+  stopRecognition();
+  listen();
+};
+
+// 聞き直しではタイマーをリセットしない
+$("repeat").onclick = () => {
+  if (running && ready) readQuestion(false);
+};
+
+$("back").onclick = () => showScreen("home");
+
+setMode("voice");
+showScreen("home");
 </script>
-
 </body>
-
 </html>
